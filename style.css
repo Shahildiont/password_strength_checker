@@ -156,3 +156,9 @@ button.check:active { background: #1e40af; }
 }
 #result.weak { background: #fef2f2; color: #b91c1c; }
 #result.strong { background: #f0fdf4; color: #15803d; }
+
+@media (max-width: 420px) {
+  body { padding: 16px 12px; }
+  .card { padding: 22px 18px; }
+  ul.rules { grid-template-columns: 1fr; }
+}
