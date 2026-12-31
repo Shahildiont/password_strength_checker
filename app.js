@@ -4,6 +4,7 @@ const result = document.getElementById("result");
 const barFill = document.getElementById("barFill");
 const ruleList = document.getElementById("rules");
 const clearBtn = document.getElementById("clear");
+const capsHint = document.getElementById("capsHint");
 const rules = window.PasswordRules;
 
 function checkPasswordStrength() {
@@ -41,7 +42,14 @@ function clearForm() {
   entry.focus();
 }
 
+function updateCapsHint(event) {
+  const on = typeof event.getModifierState === "function" && event.getModifierState("CapsLock");
+  capsHint.hidden = !on;
+}
+
 document.getElementById("check").addEventListener("click", checkPasswordStrength);
+entry.addEventListener("keydown", updateCapsHint);
+entry.addEventListener("keyup", updateCapsHint);
 clearBtn.addEventListener("click", clearForm);
 toggleBtn.addEventListener("click", togglePassword);
 entry.addEventListener("input", updateChecklist);

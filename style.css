@@ -70,6 +70,12 @@ input[type="text"]:focus {
   white-space: nowrap;
 }
 .toggle:hover { background: #dbeafe; }
+.hint {
+  margin: 8px 0 0;
+  font-size: 12px;
+  font-weight: bold;
+  color: #b45309;
+}
 .bar {
   height: 8px;
   margin: 16px 0 14px;
