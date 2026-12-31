@@ -3,6 +3,7 @@ const toggleBtn = document.getElementById("toggle");
 const result = document.getElementById("result");
 const barFill = document.getElementById("barFill");
 const ruleList = document.getElementById("rules");
+const clearBtn = document.getElementById("clear");
 const rules = window.PasswordRules;
 
 function checkPasswordStrength() {
@@ -32,7 +33,16 @@ function togglePassword() {
   toggleBtn.setAttribute("aria-label", hidden ? "Hide password" : "Show password");
 }
 
+function clearForm() {
+  entry.value = "";
+  result.textContent = "Result:";
+  result.className = "";
+  updateChecklist();
+  entry.focus();
+}
+
 document.getElementById("check").addEventListener("click", checkPasswordStrength);
+clearBtn.addEventListener("click", clearForm);
 toggleBtn.addEventListener("click", togglePassword);
 entry.addEventListener("input", updateChecklist);
 entry.addEventListener("keydown", (event) => {
