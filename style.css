@@ -142,6 +142,12 @@ button.clear {
 button.clear:hover { background: #e5e7eb; }
 button.clear:active { background: #d1d5db; }
 button.check:hover { background: #1d4ed8; }
+.toggle:focus-visible,
+button.check:focus-visible,
+button.clear:focus-visible {
+  outline: 3px solid #93c5fd;
+  outline-offset: 2px;
+}
 button.check:active { background: #1e40af; }
 #result {
   margin-top: 16px;

@@ -14,14 +14,14 @@
 
     <label for="password">ENTER YOUR PASSWORD</label>
     <div class="field">
-      <input id="password" type="password" autocomplete="off" placeholder="Password">
+      <input id="password" type="password" autocomplete="off" placeholder="Password" aria-describedby="rules">
       <button id="toggle" class="toggle" type="button" aria-label="Show password">SHOW</button>
     </div>
     <p id="capsHint" class="hint" role="status" hidden>Caps Lock is on.</p>
 
     <div class="bar" aria-hidden="true"><div id="barFill" class="bar-fill"></div></div>
 
-    <ul class="rules" id="rules">
+    <ul class="rules" id="rules" aria-label="Password requirements">
       <li data-check="length">8+ characters</li>
       <li data-check="lower">Lowercase letter</li>
       <li data-check="upper">Uppercase letter</li>
