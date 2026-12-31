@@ -39,3 +39,32 @@ python3 password/password_strength_checker.py
 ```
 
 The Python app needs Tkinter.
+
+## Web screen features
+
+- Show or hide the password.
+- A strength bar that fills as more rules pass.
+- A checklist of the five rules, updated while you type.
+- A warning when Caps Lock is on.
+- A Clear button to reset the form.
+- The Enter key runs the check.
+
+## Files
+
+| File | Purpose |
+| --- | --- |
+| `index.html` | Web screen markup |
+| `style.css` | Web screen styles |
+| `rules.js` | Password rules and messages |
+| `app.js` | Page behavior |
+| `favicon.svg` | Page icon |
+| `tests/rules.test.js` | Node tests for the rules |
+| `password/password_strength_checker.py` | Original Python app |
+
+## Tests
+
+The web rules have Node tests. They need Node 18 or newer.
+
+```bash
+npm test
+```
