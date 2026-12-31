@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PASSWORD STRENGTH CHECKER</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: Arial, Helvetica, sans-serif;
+      background: #eef2f7;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 24px 16px;
+      margin: 0;
+      color: #1f2937;
+    }
+    .card {
+      background: #fff;
+      width: 100%;
+      max-width: 420px;
+      padding: 28px 24px;
+      border-radius: 12px;
+      box-shadow: 0 6px 24px rgba(15, 23, 42, 0.12);
+    }
+    h1 {
+      font-size: 19px;
+      margin: 0 0 4px;
+      text-align: center;
+      letter-spacing: 1px;
+    }
+    .subtitle {
+      margin: 0 0 22px;
+      text-align: center;
+      font-size: 13px;
+      color: #6b7280;
+    }
+    label {
+      display: block;
+      margin-bottom: 6px;
+      font-size: 12px;
+      font-weight: bold;
+      letter-spacing: 0.5px;
+      color: #374151;
+    }
+    .field {
+      display: flex;
+      gap: 8px;
+    }
+    input[type="password"],
+    input[type="text"] {
+      flex: 1;
+      min-width: 0;
+      padding: 10px 12px;
+      font-size: 15px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    input[type="password"]:focus,
+    input[type="text"]:focus {
+      border-color: #2563eb;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.18);
+    }
+    .toggle {
+      padding: 0 12px;
+      font-size: 13px;
+      font-weight: bold;
+      color: #2563eb;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      border-radius: 8px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .toggle:hover { background: #dbeafe; }
+    .bar {
+      height: 8px;
+      margin: 16px 0 14px;
+      background: #e5e7eb;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      width: 0;
+      border-radius: 999px;
+      background: #dc2626;
+      transition: width 0.2s, background-color 0.2s;
+    }
+    .bar-fill.strong { background: #16a34a; }
+    ul.rules {
+      list-style: none;
+      margin: 0 0 18px;
+      padding: 0;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px 12px;
+      font-size: 13px;
+      color: #6b7280;
+    }
+    ul.rules li::before {
+      content: "\2022";
+      display: inline-block;
+      width: 14px;
+      font-weight: bold;
+      color: #9ca3af;
+    }
+    ul.rules li.ok { color: #15803d; }
+    ul.rules li.ok::before { content: "\2713"; color: #16a34a; }
+    button.check {
+      display: block;
+      width: 100%;
+      padding: 11px;
+      font-size: 15px;
+      font-weight: bold;
+      letter-spacing: 0.5px;
+      color: #fff;
+      background: #2563eb;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background-color 0.15s;
+    }
+    button.check:hover { background: #1d4ed8; }
+    button.check:active { background: #1e40af; }
+    #result {
+      margin-top: 16px;
+      padding: 10px 12px;
+      min-height: 42px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: bold;
+      text-align: center;
+      background: #f3f4f6;
+      color: #374151;
+    }
+    #result.weak { background: #fef2f2; color: #b91c1c; }
+    #result.strong { background: #f0fdf4; color: #15803d; }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <h1>PASSWORD STRENGTH CHECKER</h1>
+    <p class="subtitle">Type a password to check its strength.</p>
+
+    <label for="password">ENTER YOUR PASSWORD</label>
+    <div class="field">
+      <input id="password" type="password" autocomplete="off" placeholder="Password">
+      <button id="toggle" class="toggle" type="button" aria-label="Show password">SHOW</button>
+    </div>
+
+    <div class="bar" aria-hidden="true"><div id="barFill" class="bar-fill"></div></div>
+
+    <ul class="rules" id="rules">
+      <li data-check="length">8+ characters</li>
+      <li data-check="lower">Lowercase letter</li>
+      <li data-check="upper">Uppercase letter</li>
+      <li data-check="number">Number</li>
+      <li data-check="special">Special character</li>
+    </ul>
+
+    <button id="check" class="check" type="button">CHECK</button>
+
+    <div id="result" aria-live="polite">Result:</div>
+  </main>
+
+  <script>
+    const entry = document.getElementById("password");
+    const toggleBtn = document.getElementById("toggle");
+    const result = document.getElementById("result");
+    const barFill = document.getElementById("barFill");
+    const ruleItems = document.querySelectorAll("#rules li");
+
+    const SPECIAL = /[!@#$%^&*()_+\-=\[\]{}|;:,.<>/?]/;
+
+    function getChecks(pw) {
+      return {
+        length: pw.length >= 8,
+        lower: /[a-z]/.test(pw),
+        upper: /[A-Z]/.test(pw),
+        number: /[0-9]/.test(pw),
+        special: SPECIAL.test(pw)
+      };
+    }
+
+    function checkPasswordStrength() {
+      const password = entry.value;
+      let message;
+
+      if (password.length < 8) {
+        message = "Weak : Password is too short (min 8 characters).";
+      } else if (!/[a-z]/.test(password)) {
+        message = "Weak : Missing lowercase letter.";
+      } else if (!/[A-Z]/.test(password)) {
+        message = "Weak : Missing uppercase letter.";
+      } else if (!/[0-9]/.test(password)) {
+        message = "Weak : Missing number.";
+      } else if (!SPECIAL.test(password)) {
+        message = "Weak : Missing special character.";
+      } else {
+        message = "Strong : Password meets requirements.";
+      }
+
+      result.textContent = message;
+      result.className = message.startsWith("Strong") ? "strong" : "weak";
+    }
+
+    function updateChecklist() {
+      const checks = getChecks(entry.value);
+      let passed = 0;
+
+      ruleItems.forEach((item) => {
+        const ok = entry.value.length > 0 && checks[item.dataset.check];
+        item.classList.toggle("ok", ok);
+        if (ok) passed++;
+      });
+
+      barFill.style.width = (passed / ruleItems.length) * 100 + "%";
+      barFill.classList.toggle("strong", passed === ruleItems.length);
+    }
+
+    function togglePassword() {
+      const hidden = entry.type === "password";
+      entry.type = hidden ? "text" : "password";
+      toggleBtn.textContent = hidden ? "HIDE" : "SHOW";
+      toggleBtn.setAttribute("aria-label", hidden ? "Hide password" : "Show password");
+    }
+
+    document.getElementById("check").addEventListener("click", checkPasswordStrength);
+    toggleBtn.addEventListener("click", togglePassword);
+    entry.addEventListener("input", updateChecklist);
+    entry.addEventListener("keydown", (event) => {
+      if (event.key === "Enter") checkPasswordStrength();
+    });
+  </script>
+</body>
+</html>
