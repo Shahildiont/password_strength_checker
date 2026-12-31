@@ -2,54 +2,27 @@ const entry = document.getElementById("password");
 const toggleBtn = document.getElementById("toggle");
 const result = document.getElementById("result");
 const barFill = document.getElementById("barFill");
-const ruleItems = document.querySelectorAll("#rules li");
-
-const SPECIAL = /[!@#$%^&*()_+\-=\[\]{}|;:,.<>/?]/;
-
-function getChecks(pw) {
-  return {
-    length: pw.length >= 8,
-    lower: /[a-z]/.test(pw),
-    upper: /[A-Z]/.test(pw),
-    number: /[0-9]/.test(pw),
-    special: SPECIAL.test(pw)
-  };
-}
+const ruleList = document.getElementById("rules");
+const rules = window.PasswordRules;
 
 function checkPasswordStrength() {
-  const password = entry.value;
-  let message;
-
-  if (password.length < 8) {
-    message = "Weak : Password is too short (min 8 characters).";
-  } else if (!/[a-z]/.test(password)) {
-    message = "Weak : Missing lowercase letter.";
-  } else if (!/[A-Z]/.test(password)) {
-    message = "Weak : Missing uppercase letter.";
-  } else if (!/[0-9]/.test(password)) {
-    message = "Weak : Missing number.";
-  } else if (!SPECIAL.test(password)) {
-    message = "Weak : Missing special character.";
-  } else {
-    message = "Strong : Password meets requirements.";
-  }
-
-  result.textContent = message;
-  result.className = message.startsWith("Strong") ? "strong" : "weak";
+  const outcome = rules.checkPasswordStrength(entry.value);
+  result.textContent = outcome.message;
+  result.className = outcome.strong ? "strong" : "weak";
 }
 
 function updateChecklist() {
-  const checks = getChecks(entry.value);
+  const results = rules.getRuleResults(entry.value);
   let passed = 0;
 
-  ruleItems.forEach((item) => {
-    const ok = entry.value.length > 0 && checks[item.dataset.check];
-    item.classList.toggle("ok", ok);
-    if (ok) passed++;
+  results.forEach((item) => {
+    const row = ruleList.querySelector('[data-check="' + item.key + '"]');
+    if (row) row.classList.toggle("ok", item.ok);
+    if (item.ok) passed++;
   });
 
-  barFill.style.width = (passed / ruleItems.length) * 100 + "%";
-  barFill.classList.toggle("strong", passed === ruleItems.length);
+  barFill.style.width = (passed / results.length) * 100 + "%";
+  barFill.classList.toggle("strong", passed === results.length);
 }
 
 function togglePassword() {
